@@ -88,13 +88,11 @@ Important Notes:
 
 ------------------------------------------------------------
 
-Credits:
---------
-
-Developed by [Your Name]
+Developed by Hasan Mashhud
 Using:
 - Flask
 - Streamlit
 - MediaPipe
 - OpenCV
 - scikit-learn
+
