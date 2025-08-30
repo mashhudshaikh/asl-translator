@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ASL Gesture Recognition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(145deg, #1a1a1a, #4a4a4a, #2d2d2d);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            text-align: center;
+            padding: 20px;
+            min-height: 100vh;
+            color: #ffffff;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        h1 {
+            background: linear-gradient(135deg, #ffffff, #b8b8b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            letter-spacing: -0.5px;
+        }
+        
+        .video-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 30px;
+        }
+        
+        video {
+            width: 450px;
+            height: 340px;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            background: linear-gradient(145deg, #2a2a2a, #1e1e1e);
+            box-shadow: 
+                0 20px 40px rgba(0,0,0,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        video:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 25px 50px rgba(0,0,0,0.5),
+                inset 0 1px 0 rgba(255,255,255,0.2);
+        }
+        
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.05));
+            border-radius: 20px;
+            pointer-events: none;
+        }
+        
+        #buttons {
+            margin: 30px 0;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        button {
+            background: linear-gradient(145deg, #404040, #2a2a2a);
+            color: #ffffff;
+            padding: 15px 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            min-width: 150px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 
+                0 8px 25px rgba(0,0,0,0.3),
+                inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.6s;
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 15px 35px rgba(0,0,0,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.2);
+        }
+        
+        button:active {
+            transform: translateY(-1px);
+        }
+        
+        button:disabled {
+            background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+            color: #666666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            border-color: rgba(255,255,255,0.05);
+        }
+        
+        button:disabled::before {
+            display: none;
+        }
+        
+        #prediction {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff, #cccccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 15px;
+            background-color: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+        
+        #spinner {
+            display: none;
+            margin-top: 20px;
+        }
+        
+        .spinner-text {
+            color: #cccccc;
+            font-weight: 500;
+            margin-top: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .status {
+            margin: 20px auto;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-weight: 600;
+            max-width: 400px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+        
+        .status.success {
+            background: linear-gradient(145deg, rgba(34, 197, 94, 0.2), rgba(22, 163, 74, 0.1));
+            color: #4ade80;
+            border-color: rgba(34, 197, 94, 0.3);
+        }
+        
+        .status.error {
+            background: linear-gradient(145deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.1));
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+        
+        .demo-note {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            padding: 20px;
+            border-radius: 15px;
+            margin: 30px auto;
+            max-width: 500px;
+            color: #e5e5e5;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+        
+        .demo-note strong {
+            color: #ffffff;
+            font-weight: 700;
+        }
+        
+        .info-section {
+            max-width: 1200px;
+            margin: 50px auto;
+            text-align: left;
+        }
+        
+        .info-section h2 {
+            background: linear-gradient(135deg, #ffffff, #b8b8b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.2rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 40px;
+            letter-spacing: -0.5px;
+        }
+        
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .benefit-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .benefit-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            border-color: rgba(255,255,255,0.2);
+        }
+        
+        .benefit-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .benefit-card h3 {
+            color: #ffffff;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .benefit-card p {
+            color: #cccccc;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        
+        .impact-statement {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.06));
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.15);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+            text-align: center;
+        }
+        
+        .impact-statement h3 {
+            color: #ffffff;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        
+        .impact-statement p {
+            color: #e5e5e5;
+            line-height: 1.8;
+            font-size: 1.1rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        @media (max-width: 768px) {
+            video {
+                width: 90vw;
+                max-width: 400px;
+                height: auto;
+            }
+            
+            #buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 200px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .benefits-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .benefit-card {
+                padding: 20px;
+            }
+            
+            .info-section h2 {
+                font-size: 1.8rem;
+            }
+            
+            .impact-statement {
+                padding: 25px;
+            }
+            
+            .impact-statement h3 {
+                font-size: 1.3rem;
+            }
+            
+            .impact-statement p {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>American Sign Language Recognition</h1>
+
+    <div class="demo-note">
+        <strong>Preview Mode:</strong> This is a demonstration of the UI. In the full version, this would connect to a backend server with ML model for ASL recognition.
+    </div>
+
+    <div class="video-container">
+        <video id="video" autoplay></video>
+        <div class="video-overlay"></div>
+    </div>
+
+    <div id="buttons">
+        <button id="startCameraBtn" onclick="startCamera()">Start Camera</button>
+        <button id="stopCameraBtn" onclick="stopCamera()" disabled>Stop Camera</button>
+        <button id="startPredictionBtn" onclick="startPrediction()" disabled>Start Prediction</button>
+        <button id="stopPredictionBtn" onclick="stopPrediction()" disabled>Stop Prediction</button>
+    </div>
+
+    <div id="status"></div>
+
+    <div id="spinner">
+        <div style="border: 3px solid rgba(255,255,255,0.1); border-top: 3px solid #ffffff; border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 0 auto; box-shadow: 0 0 20px rgba(255,255,255,0.3);"></div>
+        <p class="spinner-text">Analyzing gesture...</p>
+    </div>
+
+    <div id="prediction">Prediction: -</div>
+
+    <div class="info-section">
+        <h2>Who Benefits from ASL Recognition Technology?</h2>
+        <div class="benefits-grid">
+            <div class="benefit-card">
+                <div class="benefit-icon">🤟</div>
+                <h3>Deaf & Hard of Hearing Community</h3>
+                <p>Enables seamless communication with hearing individuals, breaking down language barriers in educational, professional, and social settings. Provides independence in digital interactions and reduces reliance on interpreters for basic communications.</p>
+            </div>
+            
+            <div class="benefit-card">
+                <div class="benefit-icon">👨‍🏫</div>
+                <h3>Educators & Students</h3>
+                <p>Facilitates inclusive classrooms where ASL users can participate fully in discussions. Helps hearing students learn sign language interactively, and enables teachers to communicate effectively with deaf students without requiring fluent ASL knowledge.</p>
+            </div>
+            
+            <div class="benefit-card">
+                <div class="benefit-icon">🏥</div>
+                <h3>Healthcare Professionals</h3>
+                <p>Improves patient care by enabling direct communication with deaf patients during medical consultations. Reduces miscommunication risks, ensures accurate symptom reporting, and provides emergency communication capabilities when interpreters aren't immediately available.</p>
+            </div>
+            
+            <div class="benefit-card">
+                <div class="benefit-icon">💼</div>
+                <h3>Workplace Integration</h3>
+                <p>Creates more inclusive work environments by enabling colleagues to communicate directly. Supports video conferencing, presentations, and team meetings, making deaf employees feel more integrated and productive in their professional roles.</p>
+            </div>
+            
+            <div class="benefit-card">
+                <div class="benefit-icon">👨‍💻</div>
+                <h3>Customer Service</h3>
+                <p>Enables businesses to serve deaf customers directly through digital platforms, improving accessibility in banking, retail, and online services. Reduces wait times and provides immediate assistance without scheduling interpreter services.</p>
+            </div>
+            
+            <div class="benefit-card">
+                <div class="benefit-icon">👥</div>
+                <h3>Family & Friends</h3>
+                <p>Helps hearing family members and friends communicate with deaf loved ones more effectively. Bridges communication gaps in daily interactions, family gatherings, and casual conversations, strengthening relationships and understanding.</p>
+            </div>
+        </div>
+        
+        <div class="impact-statement">
+            <h3>🌟 Creating an Inclusive Digital World</h3>
+            <p>This ASL recognition technology represents a significant step toward digital accessibility and inclusion. By converting sign language into text or speech in real-time, we're removing communication barriers that have existed for decades. The technology empowers the deaf and hard of hearing community with greater independence while educating the hearing community about sign language, fostering mutual understanding and respect.</p>
+        </div>
+    </div>
+
+    <style>
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+
+    <script>
+        let video = document.getElementById('video');
+        let stream = null;
+        let predictInterval = null;
+        let isPredicting = false;
+
+        // Demo predictions for preview
+        const demoPredictions = ['A', 'B', 'C', 'Hello', 'Thank You', 'Please', 'Sorry', 'Yes', 'No'];
+        let predictionIndex = 0;
+
+        function updateStatus(message, type = 'success') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        function updateButtons() {
+            const startCameraBtn = document.getElementById('startCameraBtn');
+            const stopCameraBtn = document.getElementById('stopCameraBtn');
+            const startPredictionBtn = document.getElementById('startPredictionBtn');
+            const stopPredictionBtn = document.getElementById('stopPredictionBtn');
+
+            if (stream) {
+                startCameraBtn.disabled = true;
+                stopCameraBtn.disabled = false;
+                startPredictionBtn.disabled = false;
+            } else {
+                startCameraBtn.disabled = false;
+                stopCameraBtn.disabled = true;
+                startPredictionBtn.disabled = true;
+                stopPredictionBtn.disabled = true;
+            }
+
+            if (isPredicting) {
+                startPredictionBtn.disabled = true;
+                stopPredictionBtn.disabled = false;
+            } else {
+                stopPredictionBtn.disabled = true;
+                if (stream) {
+                    startPredictionBtn.disabled = false;
+                }
+            }
+        }
+
+        // Start camera when 'Start Camera' button is clicked
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = stream;
+                updateStatus('Camera started successfully!');
+                updateButtons();
+            } catch (error) {
+                console.error('Error accessing camera:', error);
+                updateStatus('Error accessing camera. Please allow camera permissions.', 'error');
+                updateButtons();
+            }
+        }
+
+        // Stop camera when 'Stop Camera' button is clicked
+        function stopCamera() {
+            if (stream) {
+                let tracks = stream.getTracks();
+                tracks.forEach(track => track.stop());
+                video.srcObject = null;
+                stream = null;
+                updateStatus('Camera stopped.');
+            }
+            stopPrediction();  // Stop prediction as well when camera is stopped
+            updateButtons();
+        }
+
+        // Start real-time prediction with interval, one at a time
+        function startPrediction() {
+            if (!stream) {
+                updateStatus("Please start the camera first!", 'error');
+                return;
+            }
+
+            // If prediction is already running, stop and restart
+            if (isPredicting) {
+                stopPrediction();
+            }
+
+            isPredicting = true;
+            updateStatus('Starting ASL recognition...');
+            updateButtons();
+            
+            // Start continuous prediction every 2 seconds for demo
+            predictInterval = setInterval(() => {
+                captureAndPredict();
+            }, 2000);
+            
+            captureAndPredict(); // Capture and predict immediately
+        }
+
+        // Stop prediction and hide spinner
+        function stopPrediction() {
+            if (predictInterval) {
+                clearInterval(predictInterval);
+                predictInterval = null;
+            }
+            isPredicting = false;
+            document.getElementById('spinner').style.display = 'none';
+            updateStatus('Prediction stopped.');
+            updateButtons();
+        }
+
+        // Capture frame from video and send it to the backend for prediction
+        function captureAndPredict() {
+            document.getElementById('spinner').style.display = 'block';
+
+            // Simulate API call delay and response
+            setTimeout(() => {
+                document.getElementById('spinner').style.display = 'none';
+                
+                // Demo: cycle through predictions
+                const prediction = demoPredictions[predictionIndex];
+                predictionIndex = (predictionIndex + 1) % demoPredictions.length;
+                
+                document.getElementById('prediction').innerText = 'Prediction: ' + prediction;
+            }, 1000);
+
+            /* Original backend communication code:
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const image_data_url = canvas.toDataURL('image/jpeg');
+
+            fetch('/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ image: image_data_url })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('spinner').style.display = 'none';
+                if (data.prediction !== undefined) {
+                    document.getElementById('prediction').innerText = 'Prediction: ' + data.prediction;
+                } else if (data.error) {
+                    document.getElementById('prediction').innerText = 'Error: ' + data.error;
+                }
+            })
+            .catch(error => {
+                document.getElementById('spinner').style.display = 'none';
+                document.getElementById('prediction').innerText = 'Error: ' + error;
+            });
+            */
+        }
+
+        // Initialize button states
+        updateButtons();
+    </script>
+
+</body>
+</html>

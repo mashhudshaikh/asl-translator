@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ASL Bridge - Breaking Communication Barriers</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated background elements */
+        .bg-animation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .floating-shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape-1 { width: 80px; height: 80px; top: 20%; left: 10%; animation-delay: 0s; }
+        .shape-2 { width: 120px; height: 120px; top: 60%; right: 15%; animation-delay: 2s; }
+        .shape-3 { width: 60px; height: 60px; bottom: 30%; left: 20%; animation-delay: 4s; }
+        .shape-4 { width: 100px; height: 100px; top: 40%; right: 40%; animation-delay: 1s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #fff, #e0e7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        /* Mission section */
+        .mission {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2.5rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .mission h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .mission-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .mission-card {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .mission-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .mission-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .mission-card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 0.75rem;
+        }
+
+        .mission-card p {
+            color: #64748b;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        /* Detection section */
+        .detection-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2.5rem;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        .detection-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 1rem;
+        }
+
+        .detection-subtitle {
+            color: #64748b;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        /* Video container */
+        .video-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 2rem;
+        }
+
+        video {
+            width: 100%;
+            max-width: 640px;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        video:hover {
+            transform: scale(1.02);
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.3));
+            border-radius: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .video-container:hover .video-overlay {
+            opacity: 1;
+        }
+
+        /* Button */
+        .capture-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .capture-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .capture-btn:hover::before {
+            left: 100%;
+        }
+
+        .capture-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.5);
+        }
+
+        .capture-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Prediction display */
+        .prediction {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            color: white;
+            padding: 1.5rem 2rem;
+            border-radius: 16px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-top: 1rem;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .prediction.active {
+            background: linear-gradient(135deg, #059669, #10b981);
+            transform: scale(1.02);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+            
+            .mission {
+                padding: 1.5rem;
+            }
+            
+            .mission-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .detection-section {
+                padding: 1.5rem;
+            }
+            
+            video {
+                max-width: 100%;
+            }
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+        <div class="floating-shape shape-3"></div>
+        <div class="floating-shape shape-4"></div>
+    </div>
+
+    <div class="container">
+        <header class="header">
+            <h1 class="logo">🤟 ASL Bridge</h1>
+            <p class="tagline">Breaking Communication Barriers Through AI</p>
+        </header>
+
+        <section class="mission">
+            <h2>Empowering the Deaf and Hard-of-Hearing Community</h2>
+            <div class="mission-grid">
+                <div class="mission-card">
+                    <span class="mission-icon">🎯</span>
+                    <h3>Bridging Communication Gaps</h3>
+                    <p>Our AI-powered ASL detection helps deaf and hard-of-hearing individuals communicate more effectively with the hearing world, creating inclusive environments in schools, workplaces, and communities.</p>
+                </div>
+                <div class="mission-card">
+                    <span class="mission-icon">📚</span>
+                    <h3>Educational Support</h3>
+                    <p>Perfect for ASL learners, educators, and interpreters. Our real-time detection provides instant feedback to help improve sign language skills and accuracy.</p>
+                </div>
+                <div class="mission-card">
+                    <span class="mission-icon">🌍</span>
+                    <h3>Accessibility for All</h3>
+                    <p>Making technology more accessible by providing real-time ASL interpretation tools that can be integrated into video calls, presentations, and digital platforms.</p>
+                </div>
+            </div>
+            <p style="text-align: center; color: #64748b; font-size: 1.1rem; line-height: 1.6;">
+                <strong>Over 70 million</strong> deaf people worldwide use sign language as their primary means of communication. 
+                Our mission is to ensure their voices are heard and understood in every digital interaction.
+            </p>
+        </section>
+
+        <section class="detection-section">
+            <h2 class="detection-title">🧠 Real-Time ASL Detection</h2>
+            <p class="detection-subtitle">
+                Experience our cutting-edge AI technology that recognizes American Sign Language in real-time. 
+                Simply enable your camera and start signing to see instant recognition results.
+            </p>
+            
+            <div class="video-container">
+                <video id="video" width="640" height="480" autoplay muted></video>
+                <div class="video-overlay">
+                    <span>🎥 Camera Active - Ready to Detect Signs</span>
+                </div>
+            </div>
+            
+            <button class="capture-btn" onclick="captureFrame()">
+                <span id="btnText">🚀 Start Detection</span>
+            </button>
+            
+            <div id="prediction" class="prediction">
+                <span>Ready to detect your signs...</span>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const predictionDisplay = document.getElementById('prediction');
+        const btnText = document.getElementById('btnText');
+        let isDetecting = false;
+
+        // Initialize camera
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => {
+                video.srcObject = stream;
+                video.onloadedmetadata = () => {
+                    predictionDisplay.innerHTML = '<span>✅ Camera ready - Click "Start Detection" to begin</span>';
+                };
+            })
+            .catch(err => {
+                console.error('Camera error:', err);
+                predictionDisplay.innerHTML = '<span>❌ Camera access required for ASL detection</span>';
+            });
+
+        function captureFrame() {
+            if (isDetecting) return;
+            
+            isDetecting = true;
+            btnText.innerHTML = '<span class="loading"></span>Analyzing...';
+            predictionDisplay.classList.add('active');
+            predictionDisplay.innerHTML = '<span class="loading"></span>Processing your sign...';
+
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+            const image = canvas.toDataURL('image/jpeg');
+
+            fetch('/predict', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ image })
+            })
+            .then(res => res.json())
+            .then(data => {
+                const result = data.prediction || data.error;
+                predictionDisplay.innerHTML = `<span>🎯 Detected Sign: <strong>${result}</strong></span>`;
+                
+                // Reset button after delay
+                setTimeout(() => {
+                    btnText.innerHTML = '🚀 Detect Another Sign';
+                    isDetecting = false;
+                    predictionDisplay.classList.remove('active');
+                }, 2000);
+            })
+            .catch(error => {
+                console.error('Prediction error:', error);
+                predictionDisplay.innerHTML = '<span>❌ Detection failed - Please try again</span>';
+                predictionDisplay.classList.remove('active');
+                btnText.innerHTML = '🚀 Try Again';
+                isDetecting = false;
+            });
+        }
+
+        // Add some interactive effects
+        document.addEventListener('DOMContentLoaded', () => {
+            // Animate elements on scroll (if needed)
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animationPlayState = 'running';
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.mission-card').forEach(card => {
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>
